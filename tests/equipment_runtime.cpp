@@ -28,7 +28,7 @@ template<class T>T read(const void* p,size_t n){return lantern::save_bridge::get
 struct View{unsigned char* data;size_t size;};
 std::map<std::pair<uint32_t,std::string>,std::vector<unsigned char>> components;
 View component(void* world,uint32_t actor,const char* name,size_t size){
- assert(!world||world==reinterpret_cast<void*>(0x10e179c0));
+ assert(!world||world==reinterpret_cast<void*>(0x10e195c0));
  auto it=components.find({actor,name});if(it==components.end()||it->second.size()!=size)return {};
  return {it->second.data(),size};
 }
@@ -65,11 +65,11 @@ void reset(){
  components.clear();auto& setup=components[{10,"keen::ecs::InventorySetup"}];setup.resize(84);
  set<uint32_t>(setup.data(),0,20);setup[64]=4;set<uint32_t>(setup.data(),4,30);setup[65]=1;setup[83]=1;
  components[{20,"keen::ecs::Inventory"}].resize(96);components[{30,"keen::ecs::Inventory"}].resize(96);
- equipment_storage::owner=10;equipment_storage::page=30;equipment_storage::world=reinterpret_cast<void*>(0x10e179c0);
+ equipment_storage::owner=10;equipment_storage::page=30;equipment_storage::world=reinterpret_cast<void*>(0x10e195c0);
  moveCalls=failMove=0;
 }
 void transfers(){
- functions[0x9bf9e0]=reinterpret_cast<void*>(&actor);functions[0x416620]=reinterpret_cast<void*>(&lookup);functions[0x4149b0]=reinterpret_cast<void*>(&move);
+ functions[0x9c6120]=reinterpret_cast<void*>(&actor);functions[0x41b7d0]=reinterpret_cast<void*>(&lookup);functions[0x419b60]=reinterpret_cast<void*>(&move);
  equipment_transfer::originalEquip=&pass;equipment_transfer::originalUnequip=&pass;
  std::array<unsigned char,16> result{},transaction{};
  reset();*stack(20)={42,1,123};equipment_transfer::equip(result.data(),transaction.data(),20,10);
@@ -96,7 +96,7 @@ void transfers(){
  equipment_transfer::unequip(result.data(),transaction.data(),30,10);assert(result[0]&&!moveCalls&&stack(30)->persistentId==99);
  equipment_transfer::equip(result.data(),transaction.data(),20,10);assert(passthrough==1);
  equipment_transfer::unequip(result.data(),transaction.data(),20,10);assert(passthrough==2);
- refreshEquipment(reinterpret_cast<void*>(0x10e179c0),10);assert(equipped&&owned);
+ refreshEquipment(reinterpret_cast<void*>(0x10e195c0),10);assert(equipped&&owned);
  refreshEquipment(reinterpret_cast<void*>(2),10);assert(!equipped);
 }
 unsigned exports=0;std::array<unsigned char,84> exportedSetup{};
@@ -219,44 +219,44 @@ bool contextEnabled=true,contextBlocked=false;
 void nativeContextBuilder(void* player,void* config,void* state,void* output){
  assert(player==reinterpret_cast<void*>(123)&&state==reinterpret_cast<void*>(456));
  auto rows=static_cast<unsigned char*>(output);
- std::memset(rows,0,0x481);
+ std::memset(rows,0,0x501);
  const auto item=read<const void*>(config,0);
  const auto id=read<uint32_t>(item,8);
  // The native builder runs before the cell widget: a plain lantern gets no
- // equipment actions; the ring view gets actions 0x44 and 0x45.
+ // equipment actions; the ring view gets actions 0x47 and 0x48.
  const bool ring=id==99||equipment_ui::lookup(id,nullptr)==lantern::native::equipmentDescriptor();
- if(contextBlocked){rows[0]=0x27;rows[0x480]=1;return;}
- rows[0]=0x24;rows[1]=1;rows[0x480]=1;
+ if(contextBlocked){rows[0]=0x27;rows[0x500]=1;return;}
+ rows[0]=0x24;rows[1]=1;rows[0x500]=1;
  if(ring){
-  for(unsigned i=1;i<=2;++i){rows[i*72]=static_cast<uint8_t>(0x43+i);rows[i*72+1]=contextEnabled;
-   rows[i*72+0x1b]=1;rows[i*72+0x1a]=2;}
-  rows[0x480]=3;
+  for(unsigned i=1;i<=2;++i){rows[i*80]=static_cast<uint8_t>(0x46+i);rows[i*80+1]=contextEnabled;
+   rows[i*80+0x38]=1;rows[i*80+0x1a]=2;}
+  rows[0x500]=3;
  }
- const auto next=rows[0x480]++;rows[next*72]=0x48;rows[next*72+1]=1;
+ const auto next=rows[0x500]++;rows[next*80]=0x4b;rows[next*80+1]=1;
 }
 void contextMenuRegression(){
  equipment_ui::originalBuildActions=&nativeContextBuilder;
  equipment_ui::originalLookup=&nativeItemLookup;
  equipment_ui::Item item{};std::array<unsigned char,16> config{};
- std::array<unsigned char,0x481> output{};
+ std::array<unsigned char,0x501> output{};
  set<void*>(config.data(),0,item.data());set<uint32_t>(item.data(),8,42);
  const auto before=config;const auto itemBefore=item;
  nativeContextBuilder(reinterpret_cast<void*>(123),config.data(),reinterpret_cast<void*>(456),output.data());
- assert(output[0x480]==2&&output[72]==0x48); // Reproduce missing Equip.
+ assert(output[0x500]==2&&output[80]==0x4b); // Reproduce missing Equip.
  for(bool enabled:{true,false}){
   contextEnabled=enabled;
   equipment_ui::buildActions(reinterpret_cast<void*>(123),config.data(),reinterpret_cast<void*>(456),output.data());
-  assert(output[0x480]==3&&output[0]==0x24&&output[72]==0x44&&output[144]==0x48);
-  assert((output[73]!=0)==enabled&&output[72+0x1b]==0&&output[72+0x1a]==2);
+  assert(output[0x500]==3&&output[0]==0x24&&output[80]==0x47&&output[160]==0x4b);
+  assert((output[81]!=0)==enabled&&output[80+0x38]==0&&output[80+0x1a]==2);
   assert(!equipment_ui::browsing&&config==before&&item==itemBefore);
  }
  contextBlocked=true;
  equipment_ui::buildActions(reinterpret_cast<void*>(123),config.data(),reinterpret_cast<void*>(456),output.data());
- assert(output[0x480]==1&&output[0]==0x27); // Native drag/block state wins.
+ assert(output[0x500]==1&&output[0]==0x27); // Native drag/block state wins.
  contextBlocked=false;contextEnabled=true;
  set<uint32_t>(item.data(),8,99);
  equipment_ui::buildActions(reinterpret_cast<void*>(123),config.data(),reinterpret_cast<void*>(456),output.data());
- assert(output[0x480]==4&&output[72]==0x44&&output[144]==0x45&&output[72+0x1b]==1);
+ assert(output[0x500]==4&&output[80]==0x47&&output[160]==0x48&&output[80+0x38]==1);
  set<uint32_t>(item.data(),8,42);equipment_ui::browsing=true;
  equipment_ui::buildActions(reinterpret_cast<void*>(123),config.data(),reinterpret_cast<void*>(456),output.data());
  assert(equipment_ui::browsing);equipment_ui::browsing=false;

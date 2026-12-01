@@ -138,7 +138,7 @@ void* __fastcall encode(void* result,void* stream,void* compressor,const void* s
         const auto returned=originalEncode(result,stream,compressor,copy.data());
         if(!returned||read<uint8_t>(returned,0))return returned;
         const auto ext=extension(p);
-        ui<void(__fastcall*)(void*,const void*,uint64_t)>(0x043b20)(stream,ext.data(),ext.size());
+        ui<void(__fastcall*)(void*,const void*,uint64_t)>(0x459f0)(stream,ext.data(),ext.size());
         set<uint8_t>(returned,0,read<uint8_t>(stream,0x20));
         static std::atomic<unsigned> reports{0};
         if(!read<uint8_t>(returned,0)&&reports.fetch_add(1)<2)logger("Lantern: equipped instance encoded with bounded inventory extension");
@@ -244,7 +244,7 @@ void* __fastcall import(void* result,void* references,uint32_t actor,uint8_t cat
     // exactly as serverStep does, not the scene header itself.
     const auto scene=context?read<uintptr_t>(context,0):0;
     if(!scene){set<uint64_t>(result,0,0x11);return returned;}
-    const auto inventoryWorld=reinterpret_cast<void*>(scene+0xe179c0);
+    const auto inventoryWorld=reinterpret_cast<void*>(scene+0xe195c0);
     const auto setup=component(inventoryWorld,actor,"keen::ecs::InventorySetup",84);
     unsigned links=0;
     if(setup.data)for(;links<16&&read<uint32_t>(setup.data,links*4);++links)

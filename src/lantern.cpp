@@ -21,7 +21,9 @@ namespace {
 uintptr_t base=0;
 EnshroudedModLogFn logger=nullptr;
 template<class T>T read(const void* p,size_t off){T v;std::memcpy(&v,static_cast<const unsigned char*>(p)+off,sizeof(v));return v;}
+// Runtime stays disabled until the build 27054636 adapter is validated.
 bool compatible(){
+
  wchar_t path[32768];const auto n=GetModuleFileNameW(nullptr,path,32768);if(!n||n>=32768)return false;
  auto file=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,0,nullptr);if(file==INVALID_HANDLE_VALUE)return false;
  BCRYPT_ALG_HANDLE alg=nullptr;BCRYPT_HASH_HANDLE hash=nullptr;
@@ -31,7 +33,7 @@ bool compatible(){
  while(ok){if(!ReadFile(file,block.data(),static_cast<DWORD>(block.size()),&count,nullptr)){ok=false;break;}if(!count)break;ok=BCryptHashData(hash,block.data(),count,0)>=0;}
  unsigned char digest[32]{};if(ok)ok=BCryptFinishHash(hash,digest,32,0)>=0;
  if(hash)BCryptDestroyHash(hash);if(alg)BCryptCloseAlgorithmProvider(alg,0);CloseHandle(file);
- constexpr unsigned char expected[]={0x5d,0x9e,0xf2,0xf1,0x40,0xb8,0xed,0x49,0xe3,0x0d,0xbe,0xe6,0x55,0x84,0x1b,0x89,0xd0,0x8b,0xae,0xc2,0x0f,0x79,0x9a,0x18,0x17,0xe1,0x71,0xa1,0x8a,0x85,0x0c,0x77};
+ constexpr unsigned char expected[]={0x9d,0xc2,0xf5,0x0d,0xbc,0x4e,0x17,0x34,0xe7,0x5b,0xdf,0xc1,0xf7,0x6c,0xba,0x14,0x1e,0x50,0x13,0x52,0x9f,0xa2,0xb6,0xb3,0xf1,0xaf,0x04,0x39,0x84,0x70,0x25,0x3c};
  return ok&&!std::memcmp(digest,expected,32);
 }
 using Visual=void(__fastcall*)(void*,const void*,uint32_t,void*,void*);
@@ -53,7 +55,7 @@ void __fastcall visual(void* existing,const void* wanted,uint32_t mask,void* que
  const auto descriptor=read<void*>(query,0);
  if(!descriptor||read<unsigned char>(descriptor,0xa1)==1)return;
  uint32_t actor=0;
- reinterpret_cast<uint32_t*(__fastcall*)(void*,uint32_t*)>(base+0x9bf9e0)(query,&actor);
+ reinterpret_cast<uint32_t*(__fastcall*)(void*,uint32_t*)>(base+0x9c6120)(query,&actor);
  if(actor&&actor==playerEntity.load()&&descriptor&&lantern::native::itemDescriptor()) {
   std::lock_guard<std::mutex> lock(accessoryMutex);
   const auto world=read<void*>(descriptor,0x30);
@@ -123,7 +125,7 @@ ENSHROUDED_MOD_EXPORT int ENSHROUDED_MOD_CALL EnshroudedModInitialize(const Ensh
   if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,reinterpret_cast<LPCWSTR>(&EnshroudedModInitialize),&self)||!GetModuleFileNameW(self,modulePath,32768))return 0;
   characterDirectory=std::filesystem::path(modulePath).parent_path()/L"characters";
   if(MH_Initialize()!=MH_OK)return 0;
-  void* targets[]={reinterpret_cast<void*>(base+0xe0f150),reinterpret_cast<void*>(base+0x386d70),reinterpret_cast<void*>(base+0xd5bb50),reinterpret_cast<void*>(base+0xb70e60),reinterpret_cast<void*>(base+0xe66060),reinterpret_cast<void*>(base+0x95d9c0),reinterpret_cast<void*>(base+0xd00860),reinterpret_cast<void*>(base+0x243ed0),reinterpret_cast<void*>(base+0xe19e60),reinterpret_cast<void*>(base+0xe4d850),reinterpret_cast<void*>(base+0xe0f470),reinterpret_cast<void*>(base+0xe560f0),reinterpret_cast<void*>(base+0xe1afc0),reinterpret_cast<void*>(base+0x4152d0),reinterpret_cast<void*>(base+0x419740),reinterpret_cast<void*>(base+0xd60a10),reinterpret_cast<void*>(base+0xba9e80),reinterpret_cast<void*>(base+0xda1f60),reinterpret_cast<void*>(base+0xbbcd40),reinterpret_cast<void*>(base+0xe94470),reinterpret_cast<void*>(base+0xd1ba80),reinterpret_cast<void*>(base+0xd45b20),reinterpret_cast<void*>(base+0xd33430),reinterpret_cast<void*>(base+0xbab260),reinterpret_cast<void*>(base+0xc046c0),reinterpret_cast<void*>(base+0x401200),reinterpret_cast<void*>(base+0xd1ab40),reinterpret_cast<void*>(base+0xe37100)};
+  void* targets[]={reinterpret_cast<void*>(base+0xe2c9c0),reinterpret_cast<void*>(base+0x38b4f0),reinterpret_cast<void*>(base+0xd74af0),reinterpret_cast<void*>(base+0xb79660),reinterpret_cast<void*>(base+0xe85a20),reinterpret_cast<void*>(base+0x964100),reinterpret_cast<void*>(base+0xd18040),reinterpret_cast<void*>(base+0x246370),reinterpret_cast<void*>(base+0xe37d40),reinterpret_cast<void*>(base+0xe6ccc0),reinterpret_cast<void*>(base+0xe2cce0),reinterpret_cast<void*>(base+0xe75640),reinterpret_cast<void*>(base+0xe38ea0),reinterpret_cast<void*>(base+0x41a480),reinterpret_cast<void*>(base+0x41e8e0),reinterpret_cast<void*>(base+0xd79a10),reinterpret_cast<void*>(base+0xbb4cc0),reinterpret_cast<void*>(base+0xdbb430),reinterpret_cast<void*>(base+0xbc7d70),reinterpret_cast<void*>(base+0xeb3e50),reinterpret_cast<void*>(base+0xd338f0),reinterpret_cast<void*>(base+0xd5e5e0),reinterpret_cast<void*>(base+0xd4b8f0),reinterpret_cast<void*>(base+0xbb6120),reinterpret_cast<void*>(base+0xc0f350),reinterpret_cast<void*>(base+0x4063f0),reinterpret_cast<void*>(base+0xd32940),reinterpret_cast<void*>(base+0xe55430)};
   void* detours[]={reinterpret_cast<void*>(&equipment_storage::decodeStream),reinterpret_cast<void*>(&visual),reinterpret_cast<void*>(&uiTick),reinterpret_cast<void*>(&characterPage),reinterpret_cast<void*>(&serverStep),reinterpret_cast<void*>(&destroyWorld),reinterpret_cast<void*>(&drawCharacter),reinterpret_cast<void*>(&updateCharacterScene),reinterpret_cast<void*>(&characterSnapshot),reinterpret_cast<void*>(&equipment_storage::load),reinterpret_cast<void*>(&equipment_storage::decode),reinterpret_cast<void*>(&equipment_storage::import),reinterpret_cast<void*>(&equipment_storage::exportItems),reinterpret_cast<void*>(&equipment_transfer::equip),reinterpret_cast<void*>(&equipment_transfer::unequip),reinterpret_cast<void*>(&equipment_ui::groups),reinterpret_cast<void*>(&equipment_ui::page),reinterpret_cast<void*>(&equipment_ui::binding),reinterpret_cast<void*>(&equipment_ui::browser),reinterpret_cast<void*>(&equipment_ui::lookup),reinterpret_cast<void*>(&equipment_ui::compared),reinterpret_cast<void*>(&equipment_ui::title),reinterpret_cast<void*>(&equipment_ui::categoryIcon),reinterpret_cast<void*>(&equipment_ui::actions),reinterpret_cast<void*>(&equipment_ui::widget),reinterpret_cast<void*>(&equipment_storage::cleanup),reinterpret_cast<void*>(&equipment_ui::buildActions),reinterpret_cast<void*>(&equipment_storage::encode)};
   void** originals[]={reinterpret_cast<void**>(&equipment_storage::originalDecodeStream),reinterpret_cast<void**>(&originalVisual),reinterpret_cast<void**>(&originalUiTick),reinterpret_cast<void**>(&originalCharacterPage),reinterpret_cast<void**>(&originalServerStep),reinterpret_cast<void**>(&originalDestroyWorld),reinterpret_cast<void**>(&originalDrawCharacter),reinterpret_cast<void**>(&originalUpdateCharacterScene),reinterpret_cast<void**>(&originalCharacterSnapshot),reinterpret_cast<void**>(&equipment_storage::originalLoad),reinterpret_cast<void**>(&equipment_storage::originalDecode),reinterpret_cast<void**>(&equipment_storage::originalImport),reinterpret_cast<void**>(&equipment_storage::originalExport),reinterpret_cast<void**>(&equipment_transfer::originalEquip),reinterpret_cast<void**>(&equipment_transfer::originalUnequip),reinterpret_cast<void**>(&equipment_ui::originalGroups),reinterpret_cast<void**>(&equipment_ui::originalPage),reinterpret_cast<void**>(&equipment_ui::originalBinding),reinterpret_cast<void**>(&equipment_ui::originalBrowser),reinterpret_cast<void**>(&equipment_ui::originalLookup),reinterpret_cast<void**>(&equipment_ui::originalCompared),reinterpret_cast<void**>(&equipment_ui::originalTitle),reinterpret_cast<void**>(&equipment_ui::originalIcon),reinterpret_cast<void**>(&equipment_ui::originalActions),reinterpret_cast<void**>(&equipment_ui::originalWidget),reinterpret_cast<void**>(&equipment_storage::originalCleanup),reinterpret_cast<void**>(&equipment_ui::originalBuildActions),reinterpret_cast<void**>(&equipment_storage::originalEncode)};
   size_t created=0;
@@ -135,7 +137,7 @@ ENSHROUDED_MOD_EXPORT int ENSHROUDED_MOD_CALL EnshroudedModInitialize(const Ensh
   ok=ok&&MH_ApplyQueued()==MH_OK;
   if(!ok){for(auto target:targets)MH_DisableHook(target);return 0;}
   if(!lantern::native::initialize(logger)){for(auto target:targets)MH_DisableHook(target);return 0;}
-  logger("Lantern 0.1.31: native equipment selector and inventory bridge initialized");return 1;
+  logger("Lantern 0.1.33: native equipment selector and inventory bridge initialized");return 1;
  }catch(...){return 0;}
 }
 

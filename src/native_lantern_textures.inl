@@ -140,8 +140,8 @@ uint32_t* __fastcall lanternTextureLookup(uint32_t* out,void* manager,const Byte
 }
 
 void bindLanternTextures() {
- registerTexture=reinterpret_cast<TextureRegister>(base+0xb2fb0);
- textureRequirements=reinterpret_cast<TextureRequirements>(base+0x10045b0);
- allocateTextureMemory=reinterpret_cast<TextureAllocate>(base+0xfda3a0);
- bindTextureMemory=reinterpret_cast<TextureBind>(base+0xfcab30);
+ registerTexture=reinterpret_cast<TextureRegister>(base+0xb4780);
+ textureRequirements=reinterpret_cast<TextureRequirements>(base+0x102abb0);
+ allocateTextureMemory=reinterpret_cast<TextureAllocate>(base+0xffd7f0);
+ bindTextureMemory=reinterpret_cast<TextureBind>(base+0xfed4e0);
 }

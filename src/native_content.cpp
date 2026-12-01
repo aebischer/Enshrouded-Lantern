@@ -116,8 +116,8 @@ void* menuField=nullptr;
 uint64_t menuOriginal=0;
 uint64_t menuReplacement=0;
 void prepareMenu(Byte* ui) {
- Bytes sourceUi(ui,ui+244792);
- constexpr size_t collection=61592;
+ Bytes sourceUi(ui,ui+246760);
+ constexpr size_t collection=63088;
  const auto trees=array(sourceUi,collection+8,8);
  for(uint32_t t=0;t<trees.count;++t){
   const auto groups=array(sourceUi,trees.at+t*8,56);
@@ -126,7 +126,7 @@ void prepareMenu(Byte* ui) {
    for(uint32_t j=0;j<sets.count;++j){
     size_t field=sets.at+j*40+32;const auto offset=read<uint32_t>(ui,field),count=read<uint32_t>(ui,field+4);
     if(count>512)throw std::runtime_error("crafting group exceeds limit");
-    if(count&&field+size_t(offset)+size_t(count)*4>244792){
+    if(count&&field+size_t(offset)+size_t(count)*4>246760){
      const auto p=ui+field+offset;Bytes values(p,p+size_t(count)*4);
      const auto at=append(sourceUi,values);point(sourceUi,field,at,count);
     }
@@ -168,7 +168,9 @@ bool writeMenu(uint64_t value) {
  return VirtualProtect(menuField,8,old,&ignored)!=0;
 }
 
+// Runtime stays disabled until the build 27054636 adapter is validated.
 bool compatible() {
+
  std::vector<Byte> block(65536);
  std::vector<wchar_t> path(32768);const DWORD n=GetModuleFileNameW(nullptr,path.data(),32768);
  if(!n||n>=32768)return false;
@@ -182,7 +184,7 @@ bool compatible() {
   if(!count)break;ok=BCryptHashData(digest,block.data(),count,0)>=0;}
  Byte result[32]{};if(ok)ok=BCryptFinishHash(digest,result,32,0)>=0;
  if(digest)BCryptDestroyHash(digest);if(algorithm)BCryptCloseAlgorithmProvider(algorithm,0);CloseHandle(file);
- constexpr Byte expected[]={0x5d,0x9e,0xf2,0xf1,0x40,0xb8,0xed,0x49,0xe3,0x0d,0xbe,0xe6,0x55,0x84,0x1b,0x89,0xd0,0x8b,0xae,0xc2,0x0f,0x79,0x9a,0x18,0x17,0xe1,0x71,0xa1,0x8a,0x85,0x0c,0x77};
+ constexpr Byte expected[]={0x9d,0xc2,0xf5,0x0d,0xbc,0x4e,0x17,0x34,0xe7,0x5b,0xdf,0xc1,0xf7,0x6c,0xba,0x14,0x1e,0x50,0x13,0x52,0x9f,0xa2,0xb6,0xb3,0xf1,0xaf,0x04,0x39,0x84,0x70,0x25,0x3c};
  return ok&&std::memcmp(result,expected,32)==0;
 }
 struct ResourceUnavailable:std::runtime_error {using std::runtime_error::runtime_error;};
@@ -399,7 +401,7 @@ void __fastcall request(void* requester,Requests* requests) {
     std::lock_guard<std::mutex> completionLock(completionMutex);
     queue->ready.splice(queue->ready.end(),preparingCompletions,prepared);--queue->preparing;published=true;
    }
-   if(auto event=read<void*>(requester,8))reinterpret_cast<void(__fastcall*)(void*)>(base+0xf510d0)(event);
+   if(auto event=read<void*>(requester,8))reinterpret_cast<void(__fastcall*)(void*)>(base+0xf73ce0)(event);
   }catch(const std::exception& e){log(e.what());if(!published){Requests one{r,1};originalRequest(requester,&one);}}
  }
  if(nativeStart<requests->count) {
@@ -415,26 +417,26 @@ struct Hook {uintptr_t rva;void* detour;void** original;};
 #include "native_lantern_textures.inl"
 #include "native_lantern_vfx.inl"
 Hook hooks[]={
- {0x2a1b50,reinterpret_cast<void*>(&lanternFxStart),reinterpret_cast<void**>(&originalFxStart)},
- {0x197de0,reinterpret_cast<void*>(&lanternVfxCreate),reinterpret_cast<void**>(&originalVfxCreate)},
- {0xb5580,reinterpret_cast<void*>(&lanternTextureLookup),reinterpret_cast<void**>(&originalTextureLookup)},
- {0x1081020,reinterpret_cast<void*>(&pollCompletion),reinterpret_cast<void**>(&originalPollCompletion)},
- {0x1080ae0,reinterpret_cast<void*>(&open),reinterpret_cast<void**>(&originalOpen)},
- {0x10805d0,reinterpret_cast<void*>(&resolve),reinterpret_cast<void**>(&originalResolve)},
- {0x107ed60,reinterpret_cast<void*>(&keyOf),reinterpret_cast<void**>(&originalKey)},
- {0x12169b0,reinterpret_cast<void*>(&lookup),reinterpret_cast<void**>(&originalLookup)},
- {0xaff9f0,reinterpret_cast<void*>(&format),reinterpret_cast<void**>(&originalFormat)},
- {0x1081730,reinterpret_cast<void*>(&list),reinterpret_cast<void**>(&originalList)},
- {0xa56180,reinterpret_cast<void*>(&fill),reinterpret_cast<void**>(&originalFill)},
- {0x1083210,reinterpret_cast<void*>(&request),reinterpret_cast<void**>(&originalRequest)},
+ {0x2a4230,reinterpret_cast<void*>(&lanternFxStart),reinterpret_cast<void**>(&originalFxStart)},
+ {0x19a190,reinterpret_cast<void*>(&lanternVfxCreate),reinterpret_cast<void**>(&originalVfxCreate)},
+ {0xb6d50,reinterpret_cast<void*>(&lanternTextureLookup),reinterpret_cast<void**>(&originalTextureLookup)},
+ {0x10a9050,reinterpret_cast<void*>(&pollCompletion),reinterpret_cast<void**>(&originalPollCompletion)},
+ {0x10a8b10,reinterpret_cast<void*>(&open),reinterpret_cast<void**>(&originalOpen)},
+ {0x10a8600,reinterpret_cast<void*>(&resolve),reinterpret_cast<void**>(&originalResolve)},
+ {0x10a6d90,reinterpret_cast<void*>(&keyOf),reinterpret_cast<void**>(&originalKey)},
+ {0x1245800,reinterpret_cast<void*>(&lookup),reinterpret_cast<void**>(&originalLookup)},
+ {0xb04e60,reinterpret_cast<void*>(&format),reinterpret_cast<void**>(&originalFormat)},
+ {0x10a9760,reinterpret_cast<void*>(&list),reinterpret_cast<void**>(&originalList)},
+ {0xa5c840,reinterpret_cast<void*>(&fill),reinterpret_cast<void**>(&originalFill)},
+ {0x10ab240,reinterpret_cast<void*>(&request),reinterpret_cast<void**>(&originalRequest)},
 };
 void prepareNativeContent() {
  // The UI bundle was already read before world selection. Keep a process-long
  // modified copy so the manual crafting menu sees the new entry as well.
- auto context=read<void*>(reinterpret_cast<void*>(base),0x283f4a8);
+ auto context=read<void*>(reinterpret_cast<void*>(base),0x287a4c8);
  if(!context)throw std::runtime_error("UI context unavailable");
  auto services=read<void*>(context,0xd0);
- if(services)if(auto pool=read<void*>(services,0x33ce8))language.store(read<uint32_t>(pool,0xd8));
+ if(services)if(auto pool=read<void*>(services,0x34328))language.store(read<uint32_t>(pool,0xd8));
  auto ui=read<const Byte*>(context,0xc8);if(!ui)throw std::runtime_error("UI bundle unavailable");
 
  prepareMenu(const_cast<Byte*>(ui));
@@ -463,7 +465,7 @@ void rollbackNativeHooks(size_t created,bool menuWritten) {
 void activateNativeHooks() {
  loadLanternAssets();
  bindLanternTextures();
- registerVfx=reinterpret_cast<VfxRegister>(base+0x1981d0);
+ registerVfx=reinterpret_cast<VfxRegister>(base+0x19a580);
  auto status=MH_Initialize();if(status!=MH_OK&&status!=MH_ERROR_ALREADY_INITIALIZED) {
   if(menuAllocation&&VirtualFree(menuAllocation,0,MEM_RELEASE))menuAllocation=nullptr;
   throw std::runtime_error("MinHook initialization failed");

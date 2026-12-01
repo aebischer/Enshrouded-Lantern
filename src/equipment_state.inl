@@ -11,10 +11,10 @@ View component(void* world,uint32_t entity,const char* name,size_t size){
  if(!world||!entity)return {};
  auto registry=read<unsigned char*>(world,0);if(!registry)return {};
  const auto hash=nameHash(name);
- auto indexOf=ui<const uint16_t*(__fastcall*)(void*,const uint32_t*)>(0x9b1db0);
+ auto indexOf=ui<const uint16_t*(__fastcall*)(void*,const uint32_t*)>(0x9b8790);
  auto index=indexOf(registry+0x30,&hash);if(!index)index=indexOf(registry+0x88,&hash);
  if(!index||*index>=640)return {};
- View result{};ui<View*(__fastcall*)(View*,void*,const uint16_t*,uint32_t)>(0x9b2b50)(&result,world,index,entity);
+ View result{};ui<View*(__fastcall*)(View*,void*,const uint16_t*,uint32_t)>(0x9b9270)(&result,world,index,entity);
  return result.data&&result.size==size?result:View{};
 }
 bool inventoryHas(void* world,uint32_t entity,unsigned depth=0){
@@ -41,7 +41,7 @@ void __fastcall serverStep(void* server){
    ++players;entity=read<uint32_t>(slot,0x18);character=read<Guid>(slot,0x50);
   }
   if(players!=1||character==Guid{}){owned=false;equipped=false;playerEntity=0;return;}
-  auto world=reinterpret_cast<void*>(scene+0xe179c0);
+  auto world=reinterpret_cast<void*>(scene+0xe195c0);
   const auto setup=component(world,entity,"keen::ecs::InventorySetup",84);
   if(!setup.data||!setup.data[83]){owned=false;equipped=false;return;}
   if(!characterLoaded||character!=activeCharacter){

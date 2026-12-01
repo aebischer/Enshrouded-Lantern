@@ -1,14 +1,27 @@
-# Belt Lantern for Enshrouded — 0.1.31-dev
+# Belt Lantern for Enshrouded — 0.1.33-dev
+
+**Current compatibility:** Enshrouded Windows client, **Steam build 27054636**,
+with standalone ModLoader 0.6.16. See [compatibility and validation](COMPATIBILITY.md).
 
 Craftable belt lanterns for [Enshrouded ModLoader](https://github.com/aebischer/Enshrouded-ModLoader),
 with a dedicated equipment slot, a waist-attached model and native lighting
 without an exposed flame. Windows x64, SDK ABI 1; currently intended for solo play.
 
+Version 0.1.33 fixes a crash when equipping a lantern on build 27054636:
+the native renderer's VFX holder moved from offset 0x98 to 0xa0. Both light
+variants use the corrected path, with a regression reproducing the invalid
+value from the crash dump at the old offset.
+
+Version 0.1.32 updates the native item, UI, equipment and resource bindings for
+client build **27054636**. Offline equipment/save regressions pass; in-game
+validation remains separate. Use ModLoader 0.6.16 in standalone mode until Kiln
+supports this client build.
+
 ## Installation
 
 The repository and compiled downloads are public; no GitHub account is required.
 
-Follow [INSTALLATION.txt](INSTALLATION.txt). Install ModLoader 0.6.15 or newer first, close the game, then copy the compiled files into:
+Follow [INSTALLATION.txt](INSTALLATION.txt). Install ModLoader 0.6.16 or newer first, close the game, then copy the compiled files into:
 
 ```text
 Enshrouded/
@@ -23,10 +36,10 @@ Enshrouded/
 Enable Lantern in **Edit → MODS** for the selected world, then start that world.
 Preserve existing markers when updating older installations for migration.
 
-Supported Windows x64 client build: 1287369. `enshrouded.exe` SHA-256:
+Supported Windows x64 client: Steam build **27054636**. `enshrouded.exe` SHA-256:
 
 ```text
-5D9EF2F140B8ED49E30DBEE655841B89D08BAEC20F799A1817E171A18A850C77
+9DC2F50DBC4E1734E75BDFC1F76CBA141E5013529FA2B6B3F1AF04398470253C
 ```
 
 Other executables are rejected before hooks are installed.
@@ -131,13 +144,13 @@ Nominal height: 28 cm; LOD triangle counts: 4,000, 1,200 and 558.
 
 ## Package layout update
 
-This release requires ModLoader **0.6.15 or newer**. Install the loader first: its
+This release requires ModLoader **0.6.16 or newer**. Install the loader first: its
 installer migrates recognized old packages into `Mods/EnshroudedModLoader/`,
 including package data, while retaining mod IDs and per-world settings. Then
 merge this release's `Mods` directory into the game directory. Do not delete
 `Mods/EnshroudedModLoader/worlds` or keep duplicate legacy package folders.
 
-Download the [compiled package](https://github.com/aebischer/Enshrouded-Lantern/releases/tag/v0.1.31-dev).
+Download the [compiled package](https://github.com/aebischer/Enshrouded-Lantern/releases/tag/v0.1.33-dev).
 
 ## Kiln lighting and equipment persistence — 0.1.31
 
@@ -160,7 +173,7 @@ the user confirmed equipped-state persistence after reloading with Kiln.
 
 Use the same mod download in both cases. **Kiln is optional.**
 
-- **Without Kiln:** install [ModLoader 0.6.15](https://github.com/aebischer/Enshrouded-ModLoader/releases/tag/v0.6.15)
+- **Without Kiln:** install [ModLoader 0.6.16](https://github.com/aebischer/Enshrouded-ModLoader/releases/tag/v0.6.16)
   with `Install.cmd`; it installs its proxy as `<game>/dinput8.dll`.
 - **With Kiln:** install [Kiln](https://github.com/frostdev-ops/kiln/releases) first,
   then run the same ModLoader `Install.cmd`. It detects Kiln and installs the

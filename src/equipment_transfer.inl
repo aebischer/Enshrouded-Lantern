@@ -32,7 +32,7 @@ bool collect(void* world,uint32_t actor,Snapshot& snapshot,unsigned depth=0) {
     return true;
 }
 bool snapshot(void* transaction,Snapshot& value) {
-    uint32_t actor=0;ui<uint32_t*(__fastcall*)(void*,uint32_t*)>(0x9bf9e0)(read<void*>(transaction,0),&actor);
+    uint32_t actor=0;ui<uint32_t*(__fastcall*)(void*,uint32_t*)>(0x9c6120)(read<void*>(transaction,0),&actor);
     if(!actor||actor!=equipment_storage::owner.load()||!characterLoaded)return false;
     const auto page=equipment_storage::page.load();const auto world=equipment_storage::world.load();
     const auto inventory=component(world,page,"keen::ecs::Inventory",96);if(!inventory.data)return false;
@@ -42,7 +42,7 @@ bool snapshot(void* transaction,Snapshot& value) {
 }
 bool move(void* transaction,uint64_t destination,uint64_t source) {
     alignas(16) unsigned char status[16]{};
-    ui<void*(__fastcall*)(void*,void*,uint64_t,uint64_t,uint32_t)>(0x4149b0)(status,transaction,destination,source,2);
+    ui<void*(__fastcall*)(void*,void*,uint64_t,uint64_t,uint32_t)>(0x419b60)(status,transaction,destination,source,2);
     // Native quantity selector: 0=all, 1=half, 2=one (419460).
     // A successful no-op is not a successful equipment transfer.
     if(!status[0]&&read<uint32_t>(status,8)!=1){trace("unexpected moved quantity",source,read<uint32_t>(status,8));return false;}
@@ -79,7 +79,7 @@ void* apply(void* result,void* transaction,uint64_t address,bool remove) {
 }
 void* __fastcall equip(void* result,void* transaction,uint64_t source,uint8_t slot) {
     alignas(16) unsigned char found[16]{};
-    ui<void*(__fastcall*)(void*,void*,uint64_t)>(0x416620)(found,transaction,source);
+    ui<void*(__fastcall*)(void*,void*,uint64_t)>(0x41b7d0)(found,transaction,source);
     const auto item=read<const void*>(found,8);
     if(found[0]||!item||!lantern::native::isLantern(read<uint32_t>(item,0)))return originalEquip(result,transaction,source,slot);
     try{return apply(result,transaction,source,static_cast<uint32_t>(source)==equipment_storage::page.load());}

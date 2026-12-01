@@ -4,6 +4,9 @@
 #include <iostream>
 #include <cassert>
 #include <cmath>
+#include <cstdlib>
+#include <filesystem>
+#include <memory>
 #include <mutex>
 #include <atomic>
 #include "vfx.inl"
@@ -12,8 +15,21 @@
 #include "equipment_save_diagnostic.inl"
 #include "equipment_selection.inl"
 #include "equipment_save_bridge.inl"
+namespace lantern::native {
 using namespace lantern::content;
-Bytes load(const char* file){std::ifstream f(file,std::ios::binary);if(!f)throw std::runtime_error(file);return Bytes(std::istreambuf_iterator<char>(f),{});}
+const Guid VisualId=guid("6f99c516235a4b368b8942aa695d21a3");
+const Guid Description=guid("ec7b0df77178473486e55eca49b4166b");
+const Guid Caption=guid("a282b267cfba4a1286526dd1e471d3ab");
+#include "../src/lantern_item.inl"
+}
+using namespace lantern::content;
+Bytes load(const char* file){
+ char* raw=nullptr;size_t length=0;
+ if(_dupenv_s(&raw,&length,"ENSHROUDED_TEST_FIXTURES"))throw std::runtime_error("Cannot read fixture directory");
+ const std::unique_ptr<char,decltype(&std::free)> fixtures(raw,&std::free);
+ const auto path=fixtures?std::filesystem::path(fixtures.get())/std::filesystem::path(file).filename():std::filesystem::path(file);
+ std::ifstream f(path,std::ios::binary);if(!f)throw std::runtime_error(path.string());return Bytes(std::istreambuf_iterator<char>(f),{});
+}
 namespace visual_test {
 using namespace lantern::content;
 #include "../src/lantern_light.inl"
@@ -26,6 +42,19 @@ int main(){
  save_diagnostic_test::run();
  selection_test::run();
  save_bridge_test::run();
+ const auto ring=load("../../work/resource-f26bb81c5cf70e498c484cc1d62a7cdf-0xb5ce8765-0.bin");
+ const auto originalRing=ring;
+ assert(ring.size()==2505&&ring[260]==0x25);
+ for(bool gold:{false,true}) {
+  const auto item=lantern::native::makeItem(ring,gold);
+  assert(equal(item,4,gold?GoldItem:Item)&&equal(item,1392,gold?GoldIcon:Icon));
+  assert(equal(item,0x148,gold?GoldVisual:lantern::native::VisualId));
+  assert(item[260]==0&&u32(item,1656)==1&&u32(item,1660)==1);
+  assert(array(item,1516,1).count==0&&array(item,1524,1).count==0&&array(item,1532,1).count==0);
+  for(size_t i=1548;i<1648;++i)assert(item[i]==0);
+  assert(equal(item,1408,Guid{})&&equal(item,1424,Guid{}));
+  assert(ring==originalRing);
+ }
  auto items=load("../../work/resource-5dd364304273ca40bdc9aad58f83bf45-0x72ab39b6-0.bin");
  const auto nativeRefs=array(items,0,16);
  for(const auto& required:{IronBar,GoldBar,Candle}){

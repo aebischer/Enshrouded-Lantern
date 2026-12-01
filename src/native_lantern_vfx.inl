@@ -1,4 +1,4 @@
-// Build 1287369: VFX catalogue creation precedes per-world mod activation.
+// Build 27054636: VFX catalogue creation precedes per-world mod activation.
 // Register on the native instance-creation path, before it acquires a resource
 // index. Returning a null instance here is supported by the native caller.
 using VfxCreate=uint32_t*(__fastcall*)(uint32_t*,void*,const Guid*,const void*,const void*);
@@ -90,7 +90,9 @@ void __fastcall lanternFxStart(void* controller,Byte* entry,int64_t now,void* ti
    if(entries[i].kind!=ResourceKind::Light||entries[i].key.guid!=key)continue;
    try {
     const auto renderer=read<void*>(controller,8);
-    const auto holder=renderer?read<void*>(renderer,0x98):nullptr;
+    // Native FxStart -> 0xf4e70 -> 0xff1f0 -> CreateInstance.
+    // Renderer +0x98 is no longer a pointer in this build.
+    const auto holder=renderer?read<void*>(renderer,0xa0):nullptr;
     const auto scene=holder?read<void*>(holder,0x950):nullptr;
     const auto manager=scene?read<void*>(scene,8):nullptr;
     std::lock_guard<std::mutex> lock(lanternVfxMutex);

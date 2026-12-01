@@ -43,7 +43,7 @@ void* streamDecode(void* result,void* snapshot,void* allocator,void* stream){
 void run(){
     equipment_storage::originalEncode=&encode;equipment_storage::originalDecode=&decode;
     equipment_storage::originalDecodeStream=&streamDecode;
-    functions[0x043b20]=reinterpret_cast<void*>(&write);
+    functions[0x459f0]=reinterpret_cast<void*>(&write);
     for(bool full:{false,true})for(unsigned kind:{42u,43u}){
         std::vector<Row> original(full?40:18);
         for(unsigned i=0;i<original.size();++i){set<uint16_t>(original[i].data(),0,static_cast<uint16_t>(i+1));set<uint32_t>(original[i].data(),8,100+i);original[i][4]=static_cast<uint8_t>(i);}

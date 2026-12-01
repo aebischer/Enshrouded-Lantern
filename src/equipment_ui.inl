@@ -36,7 +36,7 @@ const void* __fastcall categoryIcon(uint8_t value) {
     return value==category?icon:originalIcon(value);
 }
 void* playerUi() {
-    const auto context=*reinterpret_cast<void**>(base+0x283f4a8);
+    const auto context=*reinterpret_cast<void**>(base+0x287a4c8);
     if(!context)return nullptr;
     const auto services=read<void*>(context,0xd0);if(!services)return nullptr;
     const auto game=read<void*>(services,0);if(!game)return nullptr;
@@ -44,7 +44,7 @@ void* playerUi() {
     const auto count=read<uint64_t>(client,0x3068);
     const auto rows=read<unsigned char*>(client,0x3060);
     if(count>16||!rows)return nullptr;
-    for(uint64_t i=0;i<count;++i)if(read<uint32_t>(rows+i*0x8f70,0)==read<uint32_t>(client,0x18))return rows+i*0x8f70;
+    for(uint64_t i=0;i<count;++i)if(read<uint32_t>(rows+i*0x8f70,0)==read<uint32_t>(client,0x20))return rows+i*0x8f70;
     return nullptr;
 }
 Item findEquipped(void* player) {
@@ -128,25 +128,25 @@ void __fastcall buildActions(void* player,void* config,void* state,void* output)
         originalBuildActions(player,config,state,output);return;
     }
     // d1ab40 receives the same cell config as c046c0, and writes up to
-    // sixteen 72-byte actions followed by their byte count at +0x480.
+    // sixteen 80-byte actions followed by their byte count at +0x500.
     const auto previous=browsing;browsing=true;
     originalBuildActions(player,config,state,output);
     browsing=previous;
     if(!output)return;
-    const auto count=read<uint8_t>(output,0x480);
+    const auto count=read<uint8_t>(output,0x500);
     if(count>16)return;
     auto rows=static_cast<unsigned char*>(output);
     uint8_t kept=0;
     for(uint8_t i=0;i<count;++i) {
-        auto entry=rows+i*72;
-        if(entry[0]==0x45)continue; // Second native ring action.
-        if(entry[0]==0x44)entry[0x1b]=0; // Native translated Equip, without "(1)" override.
-        if(kept!=i)std::memmove(rows+kept*72,entry,72);
+        auto entry=rows+i*80;
+        if(entry[0]==0x48)continue; // Second native ring action.
+        if(entry[0]==0x47)entry[0x38]=0; // Clear optional label: native Equip, without "(1)".
+        if(kept!=i)std::memmove(rows+kept*80,entry,80);
         ++kept;
     }
-    set<uint8_t>(output,0x480,kept);
-    // d11dd0 dispatches action 0x44 through d6f470 using this item's packed
-    // source reference. The existing server equip adapter handles the lantern
+    set<uint8_t>(output,0x500,kept);
+    // The native dispatcher uses this item's packed source reference for Equip.
+    // The existing server equip adapter handles the lantern
     // before native slot selection, including replacement when already worn.
 }
 uint64_t __fastcall browser(void* config,const void* input) {

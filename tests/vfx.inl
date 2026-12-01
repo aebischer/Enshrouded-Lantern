@@ -75,8 +75,11 @@ void run(){
  lanternVfxCreate(&out,context.data(),&key,nullptr,nullptr);
  assert(registrations==4&&creations==7);
  // Reproduce the real Kiln failure on an empty catalogue, for both variants.
- Bytes controller(16),renderer(0xa0),holder(0x958),fx(0x180);
- write(controller.data(),8,renderer.data());write(renderer.data(),0x98,holder.data());
+ Bytes controller(16),renderer(0xa8),holder(0x958),fx(0x180);
+ // Build 27054636 crash: +0x98 contains 0x3c00000100, not the holder.
+ // Both light variants must follow the current native path at +0xa0.
+ write<uint64_t>(renderer.data(),0x98,0x3c00000100ull);
+ write(controller.data(),8,renderer.data());write(renderer.data(),0xa0,holder.data());
  write(holder.data(),0x950,context.data());originalFxStart=guardedStart;expectedManager=manager.data();
  for(const auto& light:{key,gold}){
   bits=0;write<uint32_t>(manager.data(),0x1c2c,0);fx[0]=1;write(fx.data(),0x160,light);

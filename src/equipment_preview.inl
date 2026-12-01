@@ -25,17 +25,17 @@ struct PreviewApi {
  void* renderer;
  PreviewWorldTransform transform;
  uint32_t create(const void* model){
-  const auto id=ui<uint32_t(__fastcall*)(void*,const void*,const void*)>(0xf38e0)(renderer,model,&transform);
+  const auto id=ui<uint32_t(__fastcall*)(void*,const void*,const void*)>(0xf4e40)(renderer,model,&transform);
   if(id){
-   ui<void(__fastcall*)(void*,uint32_t,unsigned char)>(0xf6eb0)(renderer,id,1);
+   ui<void(__fastcall*)(void*,uint32_t,unsigned char)>(0xf84f0)(renderer,id,1);
    if(logger)logger("Lantern: equipment preview model created");
   }
   return id;
  }
- void remove(uint32_t id){const PreviewModels ids{&id,1};ui<void(__fastcall*)(void*,const PreviewModels*)>(0xf67f0)(renderer,&ids);}
+ void remove(uint32_t id){const PreviewModels ids{&id,1};ui<void(__fastcall*)(void*,const PreviewModels*)>(0xf7e30)(renderer,&ids);}
  void update(uint32_t id){
   const PreviewModels ids{&id,1};const PreviewTransforms transforms{&transform,1};
-  ui<void(__fastcall*)(void*,const PreviewModels*,const PreviewTransforms*)>(0xf6060)(renderer,&ids,&transforms);
+  ui<void(__fastcall*)(void*,const PreviewModels*,const PreviewTransforms*)>(0xf76a0)(renderer,&ids,&transforms);
  }
 };
 using UpdateCharacterScene=void(__fastcall*)(void*,const void*,const void*,uint64_t);
@@ -52,7 +52,7 @@ void __fastcall updateCharacterScene(void* scene,const void* descriptor,const vo
   const auto attachments=static_cast<const unsigned char*>(skeleton)+0x640; // native 0x9324c0
   enabled=(read<uint64_t>(attachments,0x900)&(uint64_t(1)<<3))!=0; // pelvis attachment slot
   if(enabled){
-   // Match native 0x243ed0: apply the preview yaw to the animated attachment,
+   // Match native 0x246370: apply the preview yaw to the animated attachment,
    // then the exact same local fit used by the in-world SlotAttachment.
    PreviewWorldTransform root{};
    const float halfYaw=-read<float>(descriptor,0x8bc)*.5f;
@@ -61,12 +61,12 @@ void __fastcall updateCharacterScene(void* scene,const void* descriptor,const vo
     root.rotation[1]=std::sin(halfYaw);root.rotation[3]=std::cos(halfYaw);
     alignas(16) float rootMatrix[16]{},pelvis[16]{},combined[16]{};
     std::memcpy(pelvis,attachments+3*64,64);
-    ui<void(__fastcall*)(const void*,void*,const void*)>(0xf7e670)(&root,rootMatrix,&root);
-    ui<void*(__fastcall*)(void*,const void*,const void*)>(0x19fc90)(combined,pelvis,rootMatrix);
-    enabled=ui<bool(__fastcall*)(void*,const void*,const void*)>(0xf7ff20)(&api.transform,combined,&root);
+    ui<void(__fastcall*)(const void*,void*,const void*)>(0xfa1240)(&root,rootMatrix,&root);
+    ui<void*(__fastcall*)(void*,const void*,const void*)>(0x1a2040)(combined,pelvis,rootMatrix);
+    enabled=ui<bool(__fastcall*)(void*,const void*,const void*)>(0xfa2af0)(&api.transform,combined,&root);
     if(enabled){
      const PreviewOffset offset{lantern_fit::offset(),{},lantern_fit::rotation};
-     ui<void(__fastcall*)(void*,const void*)>(0x965bc0)(&api.transform,&offset);
+     ui<void(__fastcall*)(void*,const void*)>(0x96c3d0)(&api.transform,&offset);
     }
    }
   }
