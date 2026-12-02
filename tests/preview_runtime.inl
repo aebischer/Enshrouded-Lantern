@@ -35,10 +35,10 @@ void* resolve(uintptr_t value){
  case 0xf84f0:return reinterpret_cast<void*>(&flag);
  case 0xf7e30:return reinterpret_cast<void*>(&remove);
  case 0xf76a0:return reinterpret_cast<void*>(&update);
- case 0xfa1240:return reinterpret_cast<void*>(&rootMatrix);
+ case 0xfa1d20:return reinterpret_cast<void*>(&rootMatrix);
  case 0x1a2040:return reinterpret_cast<void*>(&combine);
- case 0xfa2af0:return reinterpret_cast<void*>(&convert);
- case 0x96c3d0:return reinterpret_cast<void*>(&offset);
+ case 0xfa35d0:return reinterpret_cast<void*>(&convert);
+ case 0x96c340:return reinterpret_cast<void*>(&offset);
  default:assert(false);return nullptr;
  }
 }

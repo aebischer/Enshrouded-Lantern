@@ -76,7 +76,7 @@ void run(){
  assert(registrations==4&&creations==7);
  // Reproduce the real Kiln failure on an empty catalogue, for both variants.
  Bytes controller(16),renderer(0xa8),holder(0x958),fx(0x180);
- // Build 27054636 crash: +0x98 contains 0x3c00000100, not the holder.
+ // Build 27063612 crash: +0x98 contains 0x3c00000100, not the holder.
  // Both light variants must follow the current native path at +0xa0.
  write<uint64_t>(renderer.data(),0x98,0x3c00000100ull);
  write(controller.data(),8,renderer.data());write(renderer.data(),0xa0,holder.data());

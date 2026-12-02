@@ -11,10 +11,10 @@ View component(void* world,uint32_t entity,const char* name,size_t size){
  if(!world||!entity)return {};
  auto registry=read<unsigned char*>(world,0);if(!registry)return {};
  const auto hash=nameHash(name);
- auto indexOf=ui<const uint16_t*(__fastcall*)(void*,const uint32_t*)>(0x9b8790);
+ auto indexOf=ui<const uint16_t*(__fastcall*)(void*,const uint32_t*)>(0x9b8700);
  auto index=indexOf(registry+0x30,&hash);if(!index)index=indexOf(registry+0x88,&hash);
  if(!index||*index>=640)return {};
- View result{};ui<View*(__fastcall*)(View*,void*,const uint16_t*,uint32_t)>(0x9b9270)(&result,world,index,entity);
+ View result{};ui<View*(__fastcall*)(View*,void*,const uint16_t*,uint32_t)>(0x9b91e0)(&result,world,index,entity);
  return result.data&&result.size==size?result:View{};
 }
 bool inventoryHas(void* world,uint32_t entity,unsigned depth=0){

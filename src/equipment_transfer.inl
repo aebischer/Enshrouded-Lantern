@@ -32,7 +32,7 @@ bool collect(void* world,uint32_t actor,Snapshot& snapshot,unsigned depth=0) {
     return true;
 }
 bool snapshot(void* transaction,Snapshot& value) {
-    uint32_t actor=0;ui<uint32_t*(__fastcall*)(void*,uint32_t*)>(0x9c6120)(read<void*>(transaction,0),&actor);
+    uint32_t actor=0;ui<uint32_t*(__fastcall*)(void*,uint32_t*)>(0x9c6090)(read<void*>(transaction,0),&actor);
     if(!actor||actor!=equipment_storage::owner.load()||!characterLoaded)return false;
     const auto page=equipment_storage::page.load();const auto world=equipment_storage::world.load();
     const auto inventory=component(world,page,"keen::ecs::Inventory",96);if(!inventory.data)return false;

@@ -69,7 +69,7 @@ void reset(){
  moveCalls=failMove=0;
 }
 void transfers(){
- functions[0x9c6120]=reinterpret_cast<void*>(&actor);functions[0x41b7d0]=reinterpret_cast<void*>(&lookup);functions[0x419b60]=reinterpret_cast<void*>(&move);
+ functions[0x9c6090]=reinterpret_cast<void*>(&actor);functions[0x41b7d0]=reinterpret_cast<void*>(&lookup);functions[0x419b60]=reinterpret_cast<void*>(&move);
  equipment_transfer::originalEquip=&pass;equipment_transfer::originalUnequip=&pass;
  std::array<unsigned char,16> result{},transaction{};
  reset();*stack(20)={42,1,123};equipment_transfer::equip(result.data(),transaction.data(),20,10);

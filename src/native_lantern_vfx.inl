@@ -1,4 +1,4 @@
-// Build 27054636: VFX catalogue creation precedes per-world mod activation.
+// Build 27063612: VFX catalogue creation precedes per-world mod activation.
 // Register on the native instance-creation path, before it acquires a resource
 // index. Returning a null instance here is supported by the native caller.
 using VfxCreate=uint32_t*(__fastcall*)(uint32_t*,void*,const Guid*,const void*,const void*);

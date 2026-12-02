@@ -49,7 +49,7 @@ void __fastcall updateCharacterScene(void* scene,const void* descriptor,const vo
  const auto skeleton=read<const void*>(scene,0xd8);
  enabled=enabled&&skeleton&&read<uint32_t>(scene,0xf8)!=0;
  if(enabled){
-  const auto attachments=static_cast<const unsigned char*>(skeleton)+0x640; // native 0x9324c0
+  const auto attachments=static_cast<const unsigned char*>(skeleton)+0x640; // native skeleton attachment array
   enabled=(read<uint64_t>(attachments,0x900)&(uint64_t(1)<<3))!=0; // pelvis attachment slot
   if(enabled){
    // Match native 0x246370: apply the preview yaw to the animated attachment,
@@ -61,12 +61,12 @@ void __fastcall updateCharacterScene(void* scene,const void* descriptor,const vo
     root.rotation[1]=std::sin(halfYaw);root.rotation[3]=std::cos(halfYaw);
     alignas(16) float rootMatrix[16]{},pelvis[16]{},combined[16]{};
     std::memcpy(pelvis,attachments+3*64,64);
-    ui<void(__fastcall*)(const void*,void*,const void*)>(0xfa1240)(&root,rootMatrix,&root);
+    ui<void(__fastcall*)(const void*,void*,const void*)>(0xfa1d20)(&root,rootMatrix,&root);
     ui<void*(__fastcall*)(void*,const void*,const void*)>(0x1a2040)(combined,pelvis,rootMatrix);
-    enabled=ui<bool(__fastcall*)(void*,const void*,const void*)>(0xfa2af0)(&api.transform,combined,&root);
+    enabled=ui<bool(__fastcall*)(void*,const void*,const void*)>(0xfa35d0)(&api.transform,combined,&root);
     if(enabled){
      const PreviewOffset offset{lantern_fit::offset(),{},lantern_fit::rotation};
-     ui<void(__fastcall*)(void*,const void*)>(0x96c3d0)(&api.transform,&offset);
+     ui<void(__fastcall*)(void*,const void*)>(0x96c340)(&api.transform,&offset);
     }
    }
   }
