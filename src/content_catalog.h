@@ -164,7 +164,7 @@ inline Bytes add_recipe_registry_one(const Bytes& source,bool gold) {
 }
 inline Bytes add_crafting_menu_one(const Bytes& source,bool gold) {
     const auto& selectedRecipe=gold?GoldRecipe:lantern::content::Recipe;
-    constexpr size_t collection=63088; // FbUiBundle.menu.crafting.recipes.workshops, build 27063612
+    constexpr size_t collection=63088; // FbUiBundle.menu.crafting.recipes.workshops, build 27093864
     const auto workshops=array(source,collection,4),trees=array(source,collection+8,8);
     if(workshops.count!=trees.count)throw std::runtime_error("crafting tree mismatch");
     size_t target=SIZE_MAX;uint32_t insert=0;Array entries{};

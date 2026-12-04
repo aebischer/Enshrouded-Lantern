@@ -31,14 +31,14 @@ void __fastcall offset(void*,const void* input){
 }
 void* resolve(uintptr_t value){
  switch(value){
- case 0xf4e40:return reinterpret_cast<void*>(&create);
- case 0xf84f0:return reinterpret_cast<void*>(&flag);
- case 0xf7e30:return reinterpret_cast<void*>(&remove);
- case 0xf76a0:return reinterpret_cast<void*>(&update);
- case 0xfa1d20:return reinterpret_cast<void*>(&rootMatrix);
- case 0x1a2040:return reinterpret_cast<void*>(&combine);
- case 0xfa35d0:return reinterpret_cast<void*>(&convert);
- case 0x96c340:return reinterpret_cast<void*>(&offset);
+ case 0xf4d30:return reinterpret_cast<void*>(&create);
+ case 0xf83e0:return reinterpret_cast<void*>(&flag);
+ case 0xf7d20:return reinterpret_cast<void*>(&remove);
+ case 0xf7590:return reinterpret_cast<void*>(&update);
+ case 0xfa25b0:return reinterpret_cast<void*>(&rootMatrix);
+ case 0x1a1f50:return reinterpret_cast<void*>(&combine);
+ case 0xfa3e60:return reinterpret_cast<void*>(&convert);
+ case 0x96c440:return reinterpret_cast<void*>(&offset);
  default:assert(false);return nullptr;
  }
 }

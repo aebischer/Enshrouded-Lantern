@@ -168,7 +168,7 @@ bool writeMenu(uint64_t value) {
  return VirtualProtect(menuField,8,old,&ignored)!=0;
 }
 
-// Reject other executables before using the validated build 27063612 bindings.
+// Reject other executables before using the validated build 27093864 bindings.
 bool compatible() {
 
  std::vector<Byte> block(65536);
@@ -184,7 +184,7 @@ bool compatible() {
   if(!count)break;ok=BCryptHashData(digest,block.data(),count,0)>=0;}
  Byte result[32]{};if(ok)ok=BCryptFinishHash(digest,result,32,0)>=0;
  if(digest)BCryptDestroyHash(digest);if(algorithm)BCryptCloseAlgorithmProvider(algorithm,0);CloseHandle(file);
- constexpr Byte expected[]={0x20,0xf1,0xd4,0x47,0xdf,0xfb,0xa3,0xf0,0x27,0x29,0x5c,0xe8,0x92,0x32,0x96,0x30,0x5b,0x3c,0xa7,0xcd,0x3d,0xb7,0xe5,0x82,0xc6,0x03,0x0b,0x95,0x8c,0x30,0x6e,0x9d};
+ constexpr Byte expected[]={0x12,0x36,0x0f,0x80,0x8c,0xd3,0x11,0x6e,0x41,0x69,0x26,0x9e,0x7f,0x8f,0xfd,0x01,0x2c,0xdb,0x37,0xed,0x38,0x95,0x6c,0x8d,0xbf,0xeb,0xf3,0xbc,0x0b,0xb4,0xbc,0x33};
  return ok&&std::memcmp(result,expected,32)==0;
 }
 struct ResourceUnavailable:std::runtime_error {using std::runtime_error::runtime_error;};
@@ -401,7 +401,7 @@ void __fastcall request(void* requester,Requests* requests) {
     std::lock_guard<std::mutex> completionLock(completionMutex);
     queue->ready.splice(queue->ready.end(),preparingCompletions,prepared);--queue->preparing;published=true;
    }
-   if(auto event=read<void*>(requester,8))reinterpret_cast<void(__fastcall*)(void*)>(base+0xf747c0)(event);
+   if(auto event=read<void*>(requester,8))reinterpret_cast<void(__fastcall*)(void*)>(base+0xf75050)(event);
   }catch(const std::exception& e){log(e.what());if(!published){Requests one{r,1};originalRequest(requester,&one);}}
  }
  if(nativeStart<requests->count) {
@@ -417,23 +417,23 @@ struct Hook {uintptr_t rva;void* detour;void** original;};
 #include "native_lantern_textures.inl"
 #include "native_lantern_vfx.inl"
 Hook hooks[]={
- {0x2a4230,reinterpret_cast<void*>(&lanternFxStart),reinterpret_cast<void**>(&originalFxStart)},
- {0x19a190,reinterpret_cast<void*>(&lanternVfxCreate),reinterpret_cast<void**>(&originalVfxCreate)},
- {0xb6d50,reinterpret_cast<void*>(&lanternTextureLookup),reinterpret_cast<void**>(&originalTextureLookup)},
- {0x10a9b30,reinterpret_cast<void*>(&pollCompletion),reinterpret_cast<void**>(&originalPollCompletion)},
- {0x10a95f0,reinterpret_cast<void*>(&open),reinterpret_cast<void**>(&originalOpen)},
- {0x10a90e0,reinterpret_cast<void*>(&resolve),reinterpret_cast<void**>(&originalResolve)},
- {0x10a7870,reinterpret_cast<void*>(&keyOf),reinterpret_cast<void**>(&originalKey)},
- {0x12462e0,reinterpret_cast<void*>(&lookup),reinterpret_cast<void**>(&originalLookup)},
- {0xb04dd0,reinterpret_cast<void*>(&format),reinterpret_cast<void**>(&originalFormat)},
- {0x10aa240,reinterpret_cast<void*>(&list),reinterpret_cast<void**>(&originalList)},
- {0xa5c7b0,reinterpret_cast<void*>(&fill),reinterpret_cast<void**>(&originalFill)},
- {0x10abd20,reinterpret_cast<void*>(&request),reinterpret_cast<void**>(&originalRequest)},
+ {0x2a4360,reinterpret_cast<void*>(&lanternFxStart),reinterpret_cast<void**>(&originalFxStart)},
+ {0x19a0a0,reinterpret_cast<void*>(&lanternVfxCreate),reinterpret_cast<void**>(&originalVfxCreate)},
+ {0xb6c40,reinterpret_cast<void*>(&lanternTextureLookup),reinterpret_cast<void**>(&originalTextureLookup)},
+ {0x10a90b0,reinterpret_cast<void*>(&pollCompletion),reinterpret_cast<void**>(&originalPollCompletion)},
+ {0x10a8b70,reinterpret_cast<void*>(&open),reinterpret_cast<void**>(&originalOpen)},
+ {0x10a8660,reinterpret_cast<void*>(&resolve),reinterpret_cast<void**>(&originalResolve)},
+ {0x10a6df0,reinterpret_cast<void*>(&keyOf),reinterpret_cast<void**>(&originalKey)},
+ {0x1245860,reinterpret_cast<void*>(&lookup),reinterpret_cast<void**>(&originalLookup)},
+ {0xb05320,reinterpret_cast<void*>(&format),reinterpret_cast<void**>(&originalFormat)},
+ {0x10a97c0,reinterpret_cast<void*>(&list),reinterpret_cast<void**>(&originalList)},
+ {0xa5cd00,reinterpret_cast<void*>(&fill),reinterpret_cast<void**>(&originalFill)},
+ {0x10ab2a0,reinterpret_cast<void*>(&request),reinterpret_cast<void**>(&originalRequest)},
 };
 void prepareNativeContent() {
  // The UI bundle was already read before world selection. Keep a process-long
  // modified copy so the manual crafting menu sees the new entry as well.
- auto context=read<void*>(reinterpret_cast<void*>(base),0x287c4c8);
+ auto context=read<void*>(reinterpret_cast<void*>(base),0x287b4c8);
  if(!context)throw std::runtime_error("UI context unavailable");
  auto services=read<void*>(context,0xd0);
  if(services)if(auto pool=read<void*>(services,0x34328))language.store(read<uint32_t>(pool,0xd8));
@@ -465,7 +465,7 @@ void rollbackNativeHooks(size_t created,bool menuWritten) {
 void activateNativeHooks() {
  loadLanternAssets();
  bindLanternTextures();
- registerVfx=reinterpret_cast<VfxRegister>(base+0x19a580);
+ registerVfx=reinterpret_cast<VfxRegister>(base+0x19a490);
  auto status=MH_Initialize();if(status!=MH_OK&&status!=MH_ERROR_ALREADY_INITIALIZED) {
   if(menuAllocation&&VirtualFree(menuAllocation,0,MEM_RELEASE))menuAllocation=nullptr;
   throw std::runtime_error("MinHook initialization failed");

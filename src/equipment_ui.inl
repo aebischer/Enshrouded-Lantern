@@ -36,7 +36,7 @@ const void* __fastcall categoryIcon(uint8_t value) {
     return value==category?icon:originalIcon(value);
 }
 void* playerUi() {
-    const auto context=*reinterpret_cast<void**>(base+0x287c4c8);
+    const auto context=*reinterpret_cast<void**>(base+0x287b4c8);
     if(!context)return nullptr;
     const auto services=read<void*>(context,0xd0);if(!services)return nullptr;
     const auto game=read<void*>(services,0);if(!game)return nullptr;
